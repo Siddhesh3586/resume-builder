@@ -2,6 +2,7 @@
    Cream paper, ink black, red-pencil accent. Premium motion:
    spring easing, staggered reveals, sheen, grain — transform/opacity only. */
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 :root{
   --paper:#f7f2e7;--card:#fdfaf2;--ink:#1c1a17;--muted:#6f675a;--line:#e3dac6;
   --pencil:#b3402a;--pencil-soft:#f6e0d8;--olive:#5c6647;--mustard:#c08a1e;
