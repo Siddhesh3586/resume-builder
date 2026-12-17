@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Resume Builder — The blank page, handled</title>
+<meta name="description" content="A mobile-first resume builder with live preview, four print-ready templates, a completeness checklist, ATS plain-text copy and JSON export. Saved in your browser — no account, no watermark.">
+<meta name="theme-color" content="#f7f2e7">
+<meta property="og:title" content="Resume Builder — The blank page, handled">
+<meta property="og:description" content="Write on the left, watch a clean A4 resume appear on the right. Print to PDF free, forever.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://siddhesh3586.github.io/resume-builder/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='12' y='6' width='40' height='52' rx='4' fill='%23f7f2e7' stroke='%231c1a17' stroke-width='3'/%3E%3Cpath d='M20 20h24M20 28h24M20 36h16' stroke='%231c1a17' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M20 47h10' stroke='%23b3402a' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="Resume Builder home">
+    <span class="brand-mark" aria-hidden="true">✎</span>
+    <span>Resume<em>Builder</em></span>
+  </a>
+  <div class="top-actions">
+    <span class="saved-note" id="savedNote" role="status">Saved in your browser</span>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch theme" title="Theme">🌙</button>
+    <button class="print-btn" id="printBtn" type="button">🖨 Print / PDF</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero reveal">
+    <p class="eyebrow">No account · no watermark · no “premium” paywall</p>
+    <h1>The blank page,<br><span class="hl">handled.</span></h1>
+    <p class="sub">Type on one side, watch a clean A4 resume take shape on the other. Four templates, a completeness checklist that nags you kindly, and a one-tap PDF when you are done.</p>
+    <div class="hero-stats" role="group" aria-label="Your resume numbers">
+      <div class="stat"><b><span data-stat="score">0</span><small>%</small></b><span>complete</span></div>
+      <div class="stat"><b><span data-stat="words">0</span></b><span>words</span></div>
+      <div class="stat"><b><span data-stat="roles">0</span></b><span>roles listed</span></div>
+      <div class="stat"><b><span data-stat="skills">0</span></b><span>skills</span></div>
+    </div>
+  </section>
+
+  <div class="sample-banner reveal" id="sampleBanner" hidden>
+    <p>👋 This is <b>sample data</b> so you can see how it looks. Replace it with yours — or clear it and start fresh.</p>
+    <div class="banner-actions">
+      <button class="btn small" id="clearSampleBtn" type="button">Start fresh</button>
+      <button class="btn small ghost" id="dismissSampleBtn" type="button">Keep editing sample</button>
+    </div>
+  </div>
+
+  <section class="toolbar reveal" aria-label="Design and file tools">
+    <div class="tool-group">
+      <span class="tool-label" id="tplLabel">Template</span>
+      <div class="seg" role="group" aria-labelledby="tplLabel" id="templateSeg">
+        <button type="button" data-template="classic" class="active">Classic</button>
+        <button type="button" data-template="modern">Modern</button>
+        <button type="button" data-template="bold">Bold</button>
+        <button type="button" data-template="compact">Compact ATS</button>
+      </div>
+    </div>
+    <div class="tool-group">
+      <span class="tool-label">Accent</span>
+      <div class="swatches" id="accentSwatches" role="group" aria-label="Accent colour"></div>
+    </div>
+    <div class="tool-group">
+      <span class="tool-label" id="densityLabel">Spacing</span>
+      <div class="seg" role="group" aria-labelledby="densityLabel" id="densitySeg">
+        <button type="button" data-density="comfortable" class="active">Comfortable</button>
+        <button type="button" data-density="compact">Compact</button>
+      </div>
+    </div>
+    <div class="tool-group file-tools">
+      <button class="btn small" id="copyAtsBtn" type="button">Copy ATS text</button>
+      <button class="btn small" id="exportBtn" type="button">Export JSON</button>
+      <button class="btn small" id="importBtn" type="button">Import</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <button class="btn small" id="sampleBtn" type="button">Load sample</button>
+      <button class="btn small danger" id="clearBtn" type="button">Clear all</button>
+    </div>
+  </section>
+
+  <div class="mobile-tabs" role="tablist" aria-label="Editor or preview">
+    <button role="tab" id="tabEdit" aria-selected="true" class="active" type="button">✎ Edit</button>
+    <button role="tab" id="tabPreview" aria-selected="false" type="button">👁 Preview</button>
+  </div>
+
+  <div class="layout" id="layout" data-view="edit">
+    <div class="editor" id="editor">
+      <section class="panel reveal" aria-labelledby="checklistTitle">
+        <div class="panel-head">
+          <h2 id="checklistTitle">Completeness checklist</h2>
+          <span class="score-pill"><span data-stat="score">0</span>%</span>
+        </div>
+        <div class="score-bar" aria-hidden="true"><i id="scoreBar"></i></div>
+        <ul class="checklist" id="checklist"></ul>
+        <p class="tip" id="scoreTip"></p>
+      </section>
+
+      <section class="panel reveal" aria-labelledby="basicsTitle">
+        <div class="panel-head"><h2 id="basicsTitle">1 · The basics</h2></div>
+        <div class="grid2">
+          <label class="field"><span>Full name</span><input data-bind="basics.name" type="text" placeholder="Your name" autocomplete="name"></label>
+          <label class="field"><span>Job title you want</span><input data-bind="basics.title" type="text" placeholder="e.g. Frontend Developer"></label>
+          <label class="field"><span>Email</span><input data-bind="basics.email" type="email" placeholder="you@example.com" autocomplete="email"></label>
+          <label class="field"><span>Phone</span><input data-bind="basics.phone" type="tel" placeholder="+91 …" autocomplete="tel"></label>
+          <label class="field"><span>Location</span><input data-bind="basics.location" type="text" placeholder="City, Country"></label>
+          <label class="field"><span>Website / LinkedIn / GitHub</span><input data-bind="basics.website" type="text" placeholder="github.com/you"></label>
+        </div>
+        <label class="field"><span>Summary <small id="summaryCount"></small></span>
+          <textarea data-bind="basics.summary" rows="4" placeholder="Two or three lines: who you are, what you are good at, what you want next. Numbers help."></textarea>
+        </label>
+        <div class="helper-row">
+          <button class="btn small ghost" id="summaryHelperBtn" type="button">✨ Give me a summary starter</button>
+        </div>
+      </section>
+
+      <section class="panel reveal" aria-labelledby="expTitle">
+        <div class="panel-head">
+          <h2 id="expTitle">2 · Experience</h2>
+          <label class="switch"><input type="checkbox" data-show="experience" checked><span>Show</span></label>
+        </div>
+        <div id="experienceList"></div>
+        <button class="btn add" data-add="experience" type="button">+ Add a role</button>
+        <p class="hint">Bullet tip: start with a strong verb, add a number. “Cut page load time 40% by…” beats “Responsible for performance.”</p>
+        <div class="verb-row" id="verbRow" aria-label="Action verbs — tap to copy"></div>
+      </section>
+
+      <section class="panel reveal" aria-labelledby="projTitle">
+        <div class="panel-head">
+          <h2 id="projTitle">3 · Projects</h2>
+          <label class="switch"><input type="checkbox" data-show="projects" checked><span>Show</span></label>
+        </div>
+        <div id="projectsList"></div>
+        <button class="btn add" data-add="projects" type="button">+ Add a project</button>
+      </section>
+
+      <section class="panel reveal" aria-labelledby="eduTitle">
+        <div class="panel-head">
+          <h2 id="eduTitle">4 · Education</h2>
+          <label class="switch"><input type="checkbox" data-show="education" checked><span>Show</span></label>
+        </div>
+        <div id="educationList"></div>
+        <button class="btn add" data-add="education" type="button">+ Add education</button>
+      </section>
+
+      <section class="panel reveal" aria-labelledby="skillsTitle">
+        <div class="panel-head">
+          <h2 id="skillsTitle">5 · Skills &amp; extras</h2>
+          <label class="switch"><input type="checkbox" data-show="skills" checked><span>Show</span></label>
+        </div>
+        <label class="field"><span>Skills <small>(Enter or comma to add)</small></span>
+          <input id="skillInput" type="text" placeholder="Type a skill and press Enter">
+        </label>
+        <div class="tags" id="skillTags"></div>
+        <p class="hint">Quick add:</p>
+        <div class="tags suggestions" id="skillSuggestions"></div>
+        <div class="grid2">
+          <label class="field"><span>Languages</span><input data-bind="extras.languages" type="text" placeholder="English, Hindi, Marathi"></label>
+          <label class="field"><span>Certifications</span><input data-bind="extras.certifications" type="text" placeholder="AWS Cloud Practitioner (2025)"></label>
+        </div>
+      </section>
+    </div>
+
+    <div class="preview-col" id="previewCol">
+      <div class="preview-head">
+        <span>Live preview · A4</span>
+        <span class="page-note" id="pageNote"></span>
+      </div>
+      <div class="sheet-wrap" id="sheetWrap">
+        <article class="sheet tpl-classic" id="sheet" aria-label="Resume preview"></article>
+      </div>
+      <p class="preview-foot">Print uses only this sheet — choose “Save as PDF”, A4, margins “None” for the cleanest result.</p>
+    </div>
+  </div>
+
+  <footer class="foot reveal">
+    <p>Everything stays in your browser (localStorage). Export JSON to back it up or move it to another device.</p>
+  </footer>
+</main>
+
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalText">
+    <h2 id="modalTitle">Are you sure?</h2>
+    <p id="modalText"></p>
+    <div class="modal-actions">
+      <button class="btn ghost" id="modalCancel" type="button">Cancel</button>
+      <button class="btn danger-solid" id="modalConfirm" type="button">Yes, clear it</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
